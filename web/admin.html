@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stratum Admin</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="portal">
+  <header class="nav">
+    <a class="logo" href="/">Stratum</a>
+    <nav>
+      <a href="/portal">Client Portal</a>
+      <a href="/">Marketing</a>
+    </nav>
+    <button class="btn btn-ghost" id="logout-btn" hidden>Log out</button>
+  </header>
+
+  <main class="portal-main">
+    <section class="panel" id="login-panel">
+      <h1>Admin Dashboard</h1>
+      <p class="section-sub">Sign in with your admin account.</p>
+      <form id="login-form" class="inline-form">
+        <input name="email" type="email" placeholder="Email" value="admin@stratum.local" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <p id="login-status" class="status" aria-live="polite"></p>
+    </section>
+
+    <div id="dashboard" hidden>
+      <section class="panel">
+        <h1>Operations Overview</h1>
+        <div id="stats" class="summary"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Recent Pipelines</h2>
+        <div id="pipelines" class="history"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Audit Log</h2>
+        <div id="audit" class="history audit-log"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Clients &amp; Engagements</h2>
+        <div id="clients" class="history"></div>
+        <div id="engagements" class="history" style="margin-top:1rem;"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Service Templates</h2>
+        <div class="downloads" id="templates"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>

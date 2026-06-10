@@ -505,6 +505,85 @@ footer {
   align-items: center;
 }
 
+.user-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.readiness-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.readiness-total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.readiness-total strong {
+  font-size: 2.5rem;
+  color: var(--accent2);
+}
+
+.readiness-dims {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.dim-bar {
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.dim-bar span {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.dim-bar .bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dim-bar .bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent2);
+}
+
+.drift-panel {
+  background: rgba(255, 107, 138, 0.1);
+  border: 1px solid rgba(255, 107, 138, 0.35);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.audit-log .audit-item {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.audit-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.connector-card.configured {
+  border-color: rgba(61, 214, 195, 0.45);
+}
+
 @media (max-width: 720px) {
   .nav nav { display: none; }
   .hero-stats { grid-template-columns: 1fr; }

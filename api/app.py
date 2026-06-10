@@ -1,4 +1,4 @@
-"""Stratum FastAPI service — client portal and pipeline API."""
+"""Stratum FastAPI service — client portal, admin, billing, and pipeline API."""
 
 from __future__ import annotations
 
@@ -8,19 +8,24 @@ import uuid
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from api.deps import get_optional_user, get_store
+from api.routers import admin, auth, billing, connectors
 from stratum.models import (
     CleansingOptions,
     ClientCreate,
     EngagementCreate,
+    EngagementTier,
     PipelineResult,
+    UserOut,
 )
+from stratum.packages import get_package, list_packages
 from stratum.pipeline import run_pipeline
-from stratum.store import StratumStore
+from stratum.store import StratumStore, TIER_PRICING
 
 load_dotenv()
 
@@ -30,6 +35,7 @@ DATA_DIR = Path(os.getenv("STRATUM_DATA_DIR", BASE_DIR / "data"))
 UPLOAD_DIR = DATA_DIR / "uploads"
 OUTPUT_DIR = DATA_DIR / "output"
 WEB_DIR = BASE_DIR / "web"
+TEMPLATES_DIR = BASE_DIR / "templates"
 DB_PATH = DATA_DIR / "stratum.db"
 
 for d in (DATA_DIR, UPLOAD_DIR, OUTPUT_DIR):
@@ -40,7 +46,7 @@ store = StratumStore(DB_PATH)
 app = FastAPI(
     title="Stratum",
     description="AI-ready data lake cleansing for mid-market enterprises",
-    version="0.1.0",
+    version="1.0.0",
 )
 
 app.add_middleware(
@@ -49,6 +55,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth.router)
+app.include_router(admin.router)
+app.include_router(billing.router)
+app.include_router(connectors.router)
 
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
@@ -70,57 +81,74 @@ async def portal():
     return HTMLResponse(page.read_text(encoding="utf-8"))
 
 
+@app.get("/admin", response_class=HTMLResponse)
+async def admin_page():
+    page = WEB_DIR / "admin.html"
+    if not page.exists():
+        raise HTTPException(404, "Admin dashboard not found")
+    return HTMLResponse(page.read_text(encoding="utf-8"))
+
+
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "service": "stratum"}
-
-
-@app.get("/api/demo/sample")
-async def demo_sample():
-    """Sample messy CRM export for portal demos and sales calls."""
-    if not DEMO_CSV.exists():
-        raise HTTPException(404, "Sample file not found")
-    return FileResponse(
-        DEMO_CSV,
-        filename="messy_crm_export.csv",
-        media_type="text/csv",
-    )
+    return {"status": "ok", "service": "stratum", "version": "1.0.0"}
 
 
 @app.get("/api/pricing")
 async def pricing():
-    from stratum.store import TIER_PRICING
-
     return {
         tier.value: {
             "setup_fee_usd": vals["setup"],
             "monthly_retainer_usd": vals["retainer"],
-            "description": _tier_description(tier.value),
+            "description": get_package(tier).description,
+            "package": get_package(tier).model_dump(),
         }
         for tier, vals in TIER_PRICING.items()
     }
 
 
-def _tier_description(tier: str) -> str:
-    return {
-        "starter": "Single source system, up to 5M rows, quarterly health checks.",
-        "growth": "Multi-source lake, schema registry, monthly maintenance + SLA.",
-        "enterprise": "Complex legacy estate, custom connectors, weekly monitoring.",
-    }.get(tier, "")
+@app.get("/api/packages")
+async def packages():
+    return [p.model_dump() for p in list_packages()]
+
+
+@app.get("/api/demo/sample")
+async def demo_sample():
+    if not DEMO_CSV.exists():
+        raise HTTPException(404, "Sample file not found")
+    return FileResponse(DEMO_CSV, filename="messy_crm_export.csv", media_type="text/csv")
+
+
+@app.get("/api/templates/{name}")
+async def get_template(name: str):
+    allowed = {
+        "proposal_starter",
+        "sow_growth",
+        "sow_enterprise",
+        "onboarding_checklist",
+        "delivery_playbook",
+        "monthly_report",
+    }
+    if name not in allowed:
+        raise HTTPException(404, "Template not found")
+    path = TEMPLATES_DIR / f"{name}.md"
+    if not path.exists():
+        raise HTTPException(404, "Template file missing")
+    return FileResponse(path, filename=f"{name}.md", media_type="text/markdown")
 
 
 @app.post("/api/clients")
-async def create_client(payload: ClientCreate):
+async def create_client(payload: ClientCreate, store: StratumStore = Depends(get_store)):
     return store.create_client(payload)
 
 
 @app.get("/api/clients")
-async def list_clients():
+async def list_clients(store: StratumStore = Depends(get_store)):
     return store.list_clients()
 
 
 @app.post("/api/engagements")
-async def create_engagement(payload: EngagementCreate):
+async def create_engagement(payload: EngagementCreate, store: StratumStore = Depends(get_store)):
     clients = {c.id for c in store.list_clients()}
     if payload.client_id not in clients:
         raise HTTPException(404, "Client not found")
@@ -128,21 +156,37 @@ async def create_engagement(payload: EngagementCreate):
 
 
 @app.get("/api/engagements")
-async def list_engagements():
+async def list_engagements(store: StratumStore = Depends(get_store)):
     return store.list_engagements()
 
 
 @app.get("/api/pipelines")
-async def list_pipelines(engagement_id: str | None = None):
-    return store.list_pipelines(engagement_id=engagement_id)
+async def list_pipelines(
+    engagement_id: str | None = None,
+    store: StratumStore = Depends(get_store),
+    user: UserOut | None = Depends(get_optional_user),
+):
+    user_id = user.id if user and user.role.value == "client" else None
+    return store.list_pipelines(engagement_id=engagement_id, user_id=user_id)
 
 
 @app.get("/api/pipelines/{pipeline_id}")
-async def get_pipeline(pipeline_id: str):
+async def get_pipeline(pipeline_id: str, store: StratumStore = Depends(get_store)):
     result = store.get_pipeline(pipeline_id)
     if not result:
         raise HTTPException(404, "Pipeline not found")
     return result
+
+
+@app.get("/api/pipelines/{pipeline_id}/audit")
+async def get_pipeline_audit(pipeline_id: str, store: StratumStore = Depends(get_store)):
+    logs = store.list_audit_logs(pipeline_id=pipeline_id)
+    if not logs:
+        result = store.get_pipeline(pipeline_id)
+        if not result:
+            raise HTTPException(404, "Pipeline not found")
+        return result.audit_log
+    return logs
 
 
 @app.post("/api/pipelines/run", response_model=PipelineResult)
@@ -153,6 +197,8 @@ async def run_pipeline_upload(
     normalize_whitespace: bool = True,
     standardize_dates: bool = True,
     coerce_numeric_strings: bool = True,
+    store: StratumStore = Depends(get_store),
+    user: UserOut | None = Depends(get_optional_user),
 ):
     suffix = Path(file.filename or "upload.csv").suffix.lower()
     allowed = {".csv", ".json", ".jsonl", ".parquet", ".tsv"}
@@ -170,13 +216,28 @@ async def run_pipeline_upload(
         standardize_dates=standardize_dates,
         coerce_numeric_strings=coerce_numeric_strings,
     )
+
+    previous = None
+    if engagement_id:
+        previous = store.get_latest_pipeline_for_engagement(engagement_id)
+
     result = run_pipeline(
         dest,
         OUTPUT_DIR / pipeline_id,
         pipeline_id=pipeline_id,
         options=options,
+        user_id=user.id if user else None,
+        engagement_id=engagement_id,
+        previous_result=previous,
     )
-    store.save_pipeline(result, source_path=str(dest), engagement_id=engagement_id)
+    store.save_pipeline(
+        result,
+        source_path=str(dest),
+        engagement_id=engagement_id,
+        user_id=user.id if user else None,
+    )
+    if result.status.value == "failed":
+        raise HTTPException(500, result.error or "Pipeline failed")
     return result
 
 
@@ -185,6 +246,12 @@ async def download_artifact(pipeline_id: str, artifact: str):
     run_dir = OUTPUT_DIR / pipeline_id
     if not run_dir.exists():
         raise HTTPException(404, "Pipeline output not found")
+
+    if artifact == "config":
+        configs = list(run_dir.glob("pipeline_config.*"))
+        if not configs:
+            raise HTTPException(404, "Config not found")
+        return FileResponse(configs[0], filename=configs[0].name)
 
     mapping = {
         "parquet": list(run_dir.glob("*_cleansed.parquet")),

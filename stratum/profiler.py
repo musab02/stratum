@@ -1,15 +1,16 @@
-"""Data quality profiling for legacy enterprise lakes."""
+"""Production data quality profiler with Data Readiness Score™."""
 
 from __future__ import annotations
 
 import pandas as pd
 
 from stratum.models import ColumnProfile, DatasetProfile
+from stratum.readiness import compute_readiness_score
 from stratum.schema import infer_column_type
 
 
 def profile_dataframe(df: pd.DataFrame, source_path: str = "") -> DatasetProfile:
-    """Produce a quality profile with actionable recommendations."""
+    """Produce a quality profile with Data Readiness Score™ and recommendations."""
     row_count = len(df)
     columns: list[ColumnProfile] = []
 
@@ -35,12 +36,7 @@ def profile_dataframe(df: pd.DataFrame, source_path: str = "") -> DatasetProfile
         if " " in str(col) or "-" in str(col):
             issues.append("non_snake_case_column_name")
 
-        samples = (
-            series.dropna()
-            .astype(str)
-            .head(5)
-            .tolist()
-        )
+        samples = series.dropna().astype(str).head(5).tolist()
 
         columns.append(
             ColumnProfile(
@@ -54,15 +50,16 @@ def profile_dataframe(df: pd.DataFrame, source_path: str = "") -> DatasetProfile
         )
 
     duplicate_rate = _duplicate_row_rate(df)
-    quality_score = _quality_score(columns, duplicate_rate)
-    recommendations = _recommendations(columns, duplicate_rate, row_count)
+    readiness = compute_readiness_score(columns, duplicate_rate, row_count)
+    recommendations = _recommendations(columns, duplicate_rate, row_count, readiness)
 
     return DatasetProfile(
         source_path=source_path,
         row_count=row_count,
         column_count=len(df.columns),
         duplicate_row_rate=round(duplicate_rate, 4),
-        overall_quality_score=round(quality_score, 1),
+        overall_quality_score=readiness.total,
+        readiness=readiness,
         columns=columns,
         recommendations=recommendations,
     )
@@ -71,28 +68,21 @@ def profile_dataframe(df: pd.DataFrame, source_path: str = "") -> DatasetProfile
 def _duplicate_row_rate(df: pd.DataFrame) -> float:
     if df.empty:
         return 0.0
-    dupes = df.duplicated(keep="first").sum()
-    return float(dupes / len(df))
-
-
-def _quality_score(columns: list[ColumnProfile], duplicate_rate: float) -> float:
-    if not columns:
-        return 0.0
-
-    penalty = 0.0
-    for col in columns:
-        penalty += col.null_rate * 15
-        penalty += len(col.issues) * 4
-    penalty += duplicate_rate * 25
-    return max(0.0, min(100.0, 100.0 - penalty / max(len(columns), 1)))
+    return float(df.duplicated(keep="first").sum() / len(df))
 
 
 def _recommendations(
     columns: list[ColumnProfile],
     duplicate_rate: float,
     row_count: int,
+    readiness,
 ) -> list[str]:
     recs: list[str] = []
+
+    recs.append(
+        f"Data Readiness Score™: {readiness.total}/100 (Grade {readiness.grade}). "
+        f"Weakest dimension: {_weakest_dimension(readiness)}."
+    )
 
     if duplicate_rate > 0.01:
         recs.append(
@@ -117,10 +107,24 @@ def _recommendations(
     if messy_names:
         recs.append("Normalize column names to snake_case for agent and SQL compatibility.")
 
+    if readiness.ai_readiness < 70:
+        recs.append("AI-readiness is below threshold — run a full cleanse before RAG ingestion.")
+
     if row_count > 50_000:
         recs.append("Export cleansed data as Parquet for efficient retrieval-augmented generation.")
 
-    if not recs:
+    if len(recs) == 1 and readiness.total >= 85:
         recs.append("Dataset is in good shape — run export to produce AI-ready artifacts.")
 
     return recs
+
+
+def _weakest_dimension(readiness) -> str:
+    scores = {
+        "Completeness": readiness.completeness,
+        "Consistency": readiness.consistency,
+        "Duplication": readiness.duplication,
+        "Standardization": readiness.standardization,
+        "AI-Readiness": readiness.ai_readiness,
+    }
+    return min(scores, key=scores.get)

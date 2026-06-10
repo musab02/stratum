@@ -16,10 +16,22 @@
       <a href="/#use-cases">Use cases</a>
       <a href="/">Marketing Site</a>
     </nav>
-    <a class="btn btn-ghost" href="/api/demo/sample" download>Download sample CSV</a>
+    <span id="user-label" class="user-label"></span>
+    <button class="btn btn-ghost" id="auth-btn" type="button">Sign in</button>
+    <a class="btn btn-ghost" href="/api/demo/sample" download>Sample CSV</a>
   </header>
 
   <main class="portal-main">
+    <section class="panel" id="auth-panel" hidden>
+      <h2>Client Sign In</h2>
+      <form id="login-form" class="inline-form">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <p class="section-sub">Need an account? Ask your Stratum admin to register you.</p>
+    </section>
+
     <section class="panel">
       <h1>Client Portal</h1>
       <p class="section-sub">Upload a legacy export, run a cleanse, download AI-ready artifacts.</p>
@@ -53,10 +65,31 @@
 
     <section class="panel" id="results-panel" hidden>
       <h2>Pipeline Results</h2>
+      <div id="readiness" class="readiness-panel"></div>
       <div id="summary" class="summary"></div>
+      <div id="drift" class="drift-panel" hidden></div>
       <div id="recommendations" class="recommendations"></div>
+      <h3>Downloads</h3>
       <div id="downloads" class="downloads"></div>
-      <pre id="raw-json" class="raw-json"></pre>
+      <h3>Audit trail</h3>
+      <div id="audit-trail" class="history audit-log"></div>
+      <details><summary>Raw JSON</summary><pre id="raw-json" class="raw-json"></pre></details>
+    </section>
+
+    <section class="panel" id="connectors-panel">
+      <h2>Enterprise Connectors</h2>
+      <p class="section-sub">Sync directly from CRM and document systems — no manual CSV uploads.</p>
+      <div id="connectors" class="grid three"></div>
+    </section>
+
+    <section class="panel" id="billing-panel" hidden>
+      <h2>Billing</h2>
+      <p class="section-sub">Pay setup fees and activate monthly retainers via Stripe.</p>
+      <div class="upload-actions">
+        <button class="btn btn-primary" data-checkout="starter" data-mode="setup">Starter setup ($5k)</button>
+        <button class="btn btn-ghost" data-checkout="growth" data-mode="setup">Growth setup ($12k)</button>
+        <button class="btn btn-ghost" data-checkout="growth" data-mode="monthly">Growth retainer ($3.5k/mo)</button>
+      </div>
     </section>
 
     <section class="panel">
