@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stratum cleans and structures enterprise data lakes so your internal AI tools can actually use them.">
+  <title>Stratum — AI-Ready Data Cleansing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="/">Stratum</a>
+    <nav>
+      <a href="#problem">Problem</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#solution">Solution</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/portal">Client Portal</a>
+    </nav>
+    <a class="btn btn-primary" href="/portal?use_case=crm-rag&sample=1">Book a Lake Audit</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">AI-ready data for mid-market teams</p>
+      <h1>Your data lake is full.<br>Your AI tools are thirsty.</h1>
+      <p class="lede">
+        Stratum cleans, structures, and optimizes scattered legacy data so internal chatbots,
+        copilots, and analytics actually work — without a six-month data engineering hire.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/portal?use_case=crm-rag&sample=1">Run a Free Sample Cleanse</a>
+        <a class="btn btn-ghost" href="#use-cases">See use cases</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>100–2,000</strong><span>employee sweet spot</span></div>
+        <div><strong>5M+</strong><span>rows processed per engagement</span></div>
+        <div><strong>3 formats</strong><span>Parquet · JSONL · RAG chunks</span></div>
+      </div>
+    </section>
+
+    <section id="problem" class="section">
+      <h2>The mid-market data trap</h2>
+      <p class="section-sub">You have the AI budget. The data wasn't invited to the party.</p>
+      <div class="grid three">
+        <article class="card">
+          <h3>Scattered sources</h3>
+          <p>CRM exports, warehouse tables, SharePoint CSVs, and decade-old SQL dumps — none of it agrees on schema or quality.</p>
+        </article>
+        <article class="card">
+          <h3>AI that hallucinates</h3>
+          <p>You bought Copilot, built a RAG bot, or fine-tuned a model — then watched it fail on dirty joins and null-heavy columns.</p>
+        </article>
+        <article class="card">
+          <h3>No data team</h3>
+          <p>Enterprise vendors quote $200k. Freelancers disappear after the first export. You need a partner, not another dashboard.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="use-cases" class="section alt">
+      <h2>Use cases we ship every week</h2>
+      <p class="section-sub">Real mid-market scenarios — messy export in, AI-ready artifacts out.</p>
+      <div class="use-case-tabs" id="use-case-tabs" role="tablist" aria-label="Use cases"></div>
+      <div class="use-case-panel" id="use-case-panel"></div>
+    </section>
+
+    <section id="solution" class="section">
+      <h2>What Stratum does</h2>
+      <p class="section-sub">A repeatable pipeline your team can audit — not a black-box ML mystery box.</p>
+      <div class="pipeline">
+        <div class="step"><span>1</span><h3>Profile</h3><p>Automated quality scoring, null analysis, duplicate detection, and schema inference across every column.</p></div>
+        <div class="step"><span>2</span><h3>Cleanse</h3><p>Deduplication, type coercion, date normalization, snake_case schemas, and whitespace repair — deterministic and auditable.</p></div>
+        <div class="step"><span>3</span><h3>Export</h3><p>Ship AI-ready Parquet, JSONL, and RAG chunk files your internal tools can ingest on day one.</p></div>
+        <div class="step"><span>4</span><h3>Maintain</h3><p>Monthly retainer keeps lakes healthy as new exports land — so models stay accurate quarter after quarter.</p></div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <h2>Who we work with</h2>
+      <div class="grid four">
+        <article class="card compact">
+          <h3>VP Operations</h3>
+          <p>Needs Copilot and internal bots to answer ops questions without embarrassing wrong numbers.</p>
+        </article>
+        <article class="card compact">
+          <h3>Head of Data / IT</h3>
+          <p>Inherited a lake nobody trusts. Wants a fixed-scope cleanse before the next board review.</p>
+        </article>
+        <article class="card compact">
+          <h3>RevOps &amp; CS leaders</h3>
+          <p>CRM and ticket exports must feed RAG and churn models without manual Excel surgery.</p>
+        </article>
+        <article class="card compact">
+          <h3>Finance &amp; BI</h3>
+          <p>ERP and warehouse tables with type chaos blocking reliable dashboards and forecasts.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Built for operators, not slide decks</h2>
+      <div class="grid two">
+        <article class="card highlight">
+          <h3>High-ticket setup</h3>
+          <p>We onboard your messiest sources in a fixed-scope engagement: inventory, profile report, cleansed exports, and a handoff playbook for your team.</p>
+        </article>
+        <article class="card highlight">
+          <h3>Retainer that sticks</h3>
+          <p>After setup, Stratum re-runs pipelines on new exports and flags quality regressions before your AI stack silently rots.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="pricing" class="section alt">
+      <h2>Pricing</h2>
+      <p class="section-sub">Fixed setup fees transition into predictable monthly maintenance.</p>
+      <div class="grid three pricing" id="pricing-cards"></div>
+    </section>
+
+    <section class="section cta-block">
+      <h2>Start with one messy export</h2>
+      <p>Upload a CSV in the client portal — or run our sample CRM export — and see quality score, fixes applied, and downloadable AI-ready artifacts in minutes.</p>
+      <div class="hero-cta" style="justify-content: center;">
+        <a class="btn btn-primary" href="/portal?use_case=crm-rag&sample=1">Run Sample CRM Cleanse</a>
+        <a class="btn btn-ghost" href="/portal">Upload Your Own File</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Stratum Data · AI-ready lake cleansing for mid-market enterprises</p>
+  </footer>
+
+  <script src="/static/site.js"></script>
+</body>
+</html>

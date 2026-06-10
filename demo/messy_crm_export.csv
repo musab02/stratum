@@ -1,0 +1,10 @@
+Customer ID,Customer Name,Email Address,Annual Revenue,Last Contact Date,Active?,Industry Segment,Notes
+1001, Acme Corp ,john@acme.com,"$1,250,000",03/15/2023,yes,Manufacturing,Key account - renew Q4
+1002,Beta LLC,sarah@beta.io,450000,2022-11-01,true,SaaS,
+1003,Gamma Inc ,,780000,01/30/2024,YES,Healthcare,Missing email
+1001, Acme Corp ,john@acme.com,"$1,250,000",03/15/2023,yes,Manufacturing,Key account - renew Q4
+1004,Delta Co,delta@example.com,$0,not-a-date,no,Retail,Bad date
+1005,Epsilon Ltd,eps@eps.com, yes ,12/01/2023,1,Finance,Revenue stored wrong
+1006,,ghost@vapor.com,10000,2024-06-01,false,,Empty name and industry
+1007,Zeta Partners,zeta@zeta.com,3200000,2024-02-14,Y,Professional Services,Whitespace   in   notes field
+1008,Eta Systems,eta@eta.com,"2,100,000",15-Mar-2024,true,Manufacturing,EU date format

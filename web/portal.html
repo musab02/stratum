@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stratum Client Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="portal">
+  <header class="nav">
+    <a class="logo" href="/">Stratum</a>
+    <nav>
+      <a href="/#use-cases">Use cases</a>
+      <a href="/">Marketing Site</a>
+    </nav>
+    <a class="btn btn-ghost" href="/api/demo/sample" download>Download sample CSV</a>
+  </header>
+
+  <main class="portal-main">
+    <section class="panel">
+      <h1>Client Portal</h1>
+      <p class="section-sub">Upload a legacy export, run a cleanse, download AI-ready artifacts.</p>
+
+      <div id="use-case-banner" class="use-case-banner" hidden>
+        <h2 id="use-case-title"></h2>
+        <p id="use-case-desc"></p>
+      </div>
+
+      <p class="section-sub" style="margin-bottom: 0.5rem;">Quick start by scenario</p>
+      <div class="quick-actions" id="use-case-chips"></div>
+
+      <form id="upload-form" class="upload-form">
+        <label class="file-drop" id="file-drop">
+          <input type="file" id="file-input" accept=".csv,.tsv,.json,.jsonl,.parquet" hidden>
+          <span id="file-label">Drop CSV / JSON / Parquet here or click to browse</span>
+        </label>
+        <div class="options">
+          <label><input type="checkbox" id="opt-dedupe" checked> Deduplicate rows</label>
+          <label><input type="checkbox" id="opt-whitespace" checked> Normalize whitespace</label>
+          <label><input type="checkbox" id="opt-dates" checked> Standardize dates</label>
+          <label><input type="checkbox" id="opt-numeric" checked> Coerce numeric strings</label>
+        </div>
+        <div class="upload-actions">
+          <button type="submit" class="btn btn-primary" id="run-btn">Run Pipeline</button>
+          <button type="button" class="btn btn-ghost" id="sample-btn">Run sample CRM cleanse</button>
+        </div>
+      </form>
+      <p id="status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="results-panel" hidden>
+      <h2>Pipeline Results</h2>
+      <div id="summary" class="summary"></div>
+      <div id="recommendations" class="recommendations"></div>
+      <div id="downloads" class="downloads"></div>
+      <pre id="raw-json" class="raw-json"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Recent Runs</h2>
+      <div id="history" class="history"></div>
+    </section>
+
+    <section class="panel">
+      <h2>New Client Engagement</h2>
+      <form id="client-form" class="inline-form">
+        <input name="name" placeholder="Company name" required>
+        <input name="industry" placeholder="Industry">
+        <input name="employee_count" type="number" placeholder="Employees" value="250">
+        <input name="contact_email" type="email" placeholder="Contact email">
+        <button class="btn btn-ghost" type="submit">Add Client</button>
+      </form>
+      <form id="engagement-form" class="inline-form">
+        <select name="client_id" id="client-select" required></select>
+        <select name="tier">
+          <option value="starter">Starter ($5k)</option>
+          <option value="growth" selected>Growth ($12k)</option>
+          <option value="enterprise">Enterprise ($20k)</option>
+        </select>
+        <button class="btn btn-ghost" type="submit">Create Engagement</button>
+      </form>
+      <div id="engagements" class="history"></div>
+    </section>
+  </main>
+
+  <script src="/static/portal.js"></script>
+</body>
+</html>
